@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Sphere Ecosystem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* মেইন ব্যাকগ্রাউন্ড */
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #1e1b4b);
+            min-height: 100vh;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 3D Glass Card Design */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.15);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* পাসওয়ার্ড ব্লার ইফেক্ট */
+        .blur-pass {
+            filter: blur(5px);
+            user-select: none;
+            cursor: pointer;
+            transition: filter 0.3s;
+        }
+        .blur-pass:hover {
+            filter: blur(2px);
+        }
+        .no-blur {
+            filter: blur(0);
+        }
+
+        /* স্ক্রলবার ডিজাইন */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="mainContent" class="container mx-auto px-4 py-12">
+        
+        <header class="text-center mb-20 relative">
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-600 rounded-full blur-[120px] opacity-15 -z-10"></div>
+            
+            <h1 class="text-5xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-indigo-200 to-purple-200 mb-4 drop-shadow-lg">
+               School Sphere Ecosystem
+            </h1>
+            <p class="text-blue-200/70 text-lg font-light tracking-wide">
+                Powered by <span class="font-semibold text-yellow-400">NexDiv & Team Alpha</span>
+            </p>
+            
+            <div class="mt-4 text-xs text-green-400/50 uppercase tracking-widest border border-green-900/30 px-4 py-1 rounded-full inline-block bg-green-900/10">
+                System Active • Direct Access
+            </div>
+        </header>
+
+        <section class="mb-20">
+            <div class="flex items-center justify-center gap-4 mb-10">
+                <div class="h-[1px] w-12 bg-gray-700"></div>
+                <h2 class="text-xl font-bold text-gray-400 uppercase tracking-[0.2em]">Team </h2>
+                <div class="h-[1px] w-12 bg-gray-700"></div>
+            </div>
+            
+            <div id="teamGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 px-4">
+                <div class="col-span-full text-center text-gray-500 animate-pulse">Syncing Database...</div>
+            </div>
+        </section>
+
+        <section class="max-w-6xl mx-auto">
+            <div class="flex items-center gap-4 mb-10 px-4 border-l-4 border-blue-500 ml-4">
+                <h2 class="text-3xl font-bold text-white"> Ecosystem </h2>
+                <span class="bg-blue-900/50 text-blue-300 text-xs px-2 py-1 rounded border border-blue-500/30">Admin Verifie Ecosystemd</span>
+            </div>
+            
+            <div id="resourceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 pb-24">
+                <div class="col-span-full text-center text-gray-500 animate-pulse">Fetching Ecosystem...</div>
+            </div>
+        </section>
+
+    </div>
+
+    <button onclick="openSplitView()" class="fixed bottom-10 right-10 bg-indigo-600 hover:bg-indigo-500 text-white p-5 rounded-full shadow-2xl z-50 transition transform hover:scale-110 hover:rotate-12 group border border-white/10">
+        <i class="fas fa-columns text-2xl"></i>
+    </button>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // --- Firebase Config ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpJV6jFvWbewJAfyV9Q5lI5_CTW9bbHg8",
+            authDomain: "speco-8b0e8.firebaseapp.com",
+            databaseURL: "https://speco-8b0e8-default-rtdb.firebaseio.com",
+            projectId: "speco-8b0e8",
+            storageBucket: "speco-8b0e8.firebasestorage.app",
+            messagingSenderId: "724567237488",
+            appId: "1:724567237488:web:56c3a8bb21983dee78a5b5",
+            measurementId: "G-MCTL0RS6JD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- মেইন লজিক (সরাসরি লোড) ---
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log("Direct Access Granted.");
+            loadDatabaseData(); // সিকিউরিটি চেক ছাড়াই ডাটা কল করা হলো
+        });
+
+        // --- ডাটা লোডিং ফাংশন ---
+        function loadDatabaseData() {
+            
+            // ১. টিম মেম্বার লোড
+            try {
+                onSnapshot(query(collection(db, "team"), orderBy("createdAt", "asc")), (snap) => {
+                    const teamGrid = document.getElementById('teamGrid');
+                    teamGrid.innerHTML = '';
+                    
+                    if(snap.empty) {
+                        teamGrid.innerHTML = '<div class="col-span-full text-center text-gray-600">No Team Members Found in DB</div>';
+                        return;
+                    }
+
+                    snap.forEach(doc => {
+                        const m = doc.data();
+                        
+                        // কালার থিম লজিক
+                        let theme = { bg: 'from-slate-800 to-slate-900', text: 'text-slate-200', border: 'border-slate-700' };
+                        if(m.color === 'yellow') theme = { bg: 'from-yellow-900/30 to-orange-900/30', text: 'text-yellow-200', border: 'border-yellow-500/30' };
+                        if(m.color === 'blue') theme = { bg: 'from-blue-900/30 to-cyan-900/30', text: 'text-blue-200', border: 'border-blue-500/30' };
+                        if(m.color === 'green') theme = { bg: 'from-green-900/30 to-emerald-900/30', text: 'text-green-200', border: 'border-green-500/30' };
+                        if(m.color === 'purple') theme = { bg: 'from-purple-900/30 to-fuchsia-900/30', text: 'text-purple-200', border: 'border-purple-500/30' };
+                        if(m.color === 'pink') theme = { bg: 'from-pink-900/30 to-rose-900/30', text: 'text-pink-200', border: 'border-pink-500/30' };
+
+                        const imgShow = m.img && m.img.startsWith('http') 
+                            ? `<img src="${m.img}" class="w-full h-full object-cover rounded-full group-hover:scale-110 transition duration-500">` 
+                            : `<span class="text-4xl filter drop-shadow-lg">${m.img || '👤'}</span>`;
+
+                        teamGrid.innerHTML += `
+                            <div class="glass-card p-8 text-center bg-gradient-to-br ${theme.bg} ${theme.border} relative overflow-hidden group">
+                                <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition duration-500"></div>
+                                <div class="w-24 h-24 mx-auto rounded-full bg-white/5 flex items-center justify-center border border-white/10 shadow-2xl mb-5 overflow-hidden ring-2 ring-white/5 group-hover:ring-white/20 transition-all">
+                                    ${imgShow}
+                                </div>
+                                <h3 class="text-xl font-bold mb-1 text-white tracking-wide">${m.name}</h3>
+                                <p class="text-xs uppercase tracking-widest opacity-70 ${theme.text} font-bold">${m.role}</p>
+                            </div>
+                        `;
+                    });
+                });
+            } catch (e) { console.log("Team load error", e); }
+
+            // ২. রিসোর্স লোড
+            try {
+                onSnapshot(query(collection(db, "resources"), orderBy("createdAt", "desc")), (snap) => {
+                    const resGrid = document.getElementById('resourceGrid');
+                    resGrid.innerHTML = '';
+
+                    if (snap.empty) {
+                        resGrid.innerHTML = '<div class="col-span-full text-center p-10 bg-white/5 rounded-xl border border-dashed border-gray-700 text-gray-400">No Resources Found.</div>';
+                    }
+
+                    snap.forEach((doc) => {
+                        const r = doc.data();
+                        const uniqueId = doc.id; 
+
+                        resGrid.innerHTML += `
+                            <div class="glass-card p-6 relative flex flex-col h-full group">
+                                <div class="flex justify-between items-start mb-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center text-blue-400 border border-blue-500/20">
+                                            <i class="fas fa-globe text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-xl font-bold text-gray-100 leading-tight">${r.name}</h3>
+                                            <a href="${r.url}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300 hover:underline truncate block max-w-[150px]">${new URL(r.url).hostname}</a>
+                                        </div>
+                                    </div>
+                                    ${r.appLink ? `<a href="${r.appLink}" target="_blank" class="bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full text-xs border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition flex items-center gap-1"><i class="fab fa-android"></i> App</a>` : ''}
+                                </div>
+
+                                <div class="bg-gray-900/60 rounded-xl p-4 mb-5 space-y-3 border border-white/5 flex-grow">
+                                    <div class="flex justify-between items-center group/item border-b border-white/5 pb-2">
+                                        <span class="text-[10px] text-gray-500 font-bold tracking-wider uppercase">User ID</span>
+                                        <div class="flex items-center gap-2 bg-black/20 px-2 py-1 rounded">
+                                            <span id="user-${uniqueId}" class="text-sm font-mono text-gray-300">${r.user || 'N/A'}</span>
+                                            <button onclick="copyText('user-${uniqueId}')" class="text-gray-500 hover:text-blue-400 transition" title="Copy ID"><i class="far fa-copy"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center group/item pt-1">
+                                        <span class="text-[10px] text-gray-500 font-bold tracking-wider uppercase">Password</span>
+                                        <div class="flex items-center gap-2 bg-black/20 px-2 py-1 rounded">
+                                            <span id="pass-${uniqueId}" class="text-sm font-mono text-gray-300 blur-pass" onclick="togglePass('${uniqueId}')">${r.pass || '******'}</span>
+                                            <button onclick="togglePass('${uniqueId}')" class="text-gray-500 hover:text-yellow-400 transition" title="Show/Hide"><i class="far fa-eye"></i></button>
+                                            <button onclick="copyText('pass-${uniqueId}')" class="text-gray-500 hover:text-blue-400 transition" title="Copy Password"><i class="far fa-copy"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="${r.url}" target="_blank" class="w-full relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white py-3 rounded-xl font-bold text-center transition shadow-lg shadow-blue-900/30 group/btn">
+                                    <span class="relative z-10 flex items-center justify-center gap-2">
+                                        Launch System <i class="fas fa-arrow-right text-sm group-hover/btn:translate-x-1 transition"></i>
+                                    </span>
+                                </a>
+                            </div>
+                        `;
+                    });
+                });
+            } catch (e) { console.log("Resource load error", e); }
+        }
+
+        // --- হেল্পার ফাংশন ---
+        window.togglePass = (id) => {
+            const el = document.getElementById(`pass-${id}`);
+            el.classList.toggle('blur-pass');
+            el.classList.toggle('no-blur');
+        };
+
+        window.copyText = (elementId) => {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => alert("Copied: " + text));
+        };
+
+        window.openSplitView = () => {
+            const u1 = prompt("Enter 1st URL:");
+            if(!u1) return;
+            const u2 = prompt("Enter 2nd URL:");
+            if(u1 && u2) {
+                const win = window.open("", "DualView", "width=1200,height=800");
+                win.document.write(`<iframe src="${u1}" style="width:50%;height:100%;border:none;"></iframe><iframe src="${u2}" style="width:50%;height:100%;border:none;"></iframe>`);
+            }
+        };
+
+    </script>
+</body>
+</html>
